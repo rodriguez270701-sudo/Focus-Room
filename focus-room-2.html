@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Focus Room — Cápsula de Estudio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --void: #07070D;
+      --deep: #0F0F1C;
+      --panel: #14142A;
+      --rim: #22224A;
+      --cream: #F0E6D3;
+      --muted: #8A8AAA;
+      --violet: #7C5CFC;
+      --violet-glow: rgba(124, 92, 252, 0.18);
+      --violet-soft: rgba(124, 92, 252, 0.08);
+      --gold: #D4A849;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--void);
+      color: var(--cream);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 20px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(7,7,13,0.95), transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--violet);
+      box-shadow: 0 0 12px var(--violet);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 12px var(--violet); }
+      50% { opacity: 0.5; box-shadow: 0 0 4px var(--violet); }
+    }
+
+    .nav-link {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-link:hover { color: var(--cream); }
+
+    .nav-cta {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--void);
+      background: var(--violet);
+      border: none;
+      padding: 10px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .nav-cta:hover {
+      background: #9070ff;
+      box-shadow: 0 0 24px rgba(124,92,252,0.5);
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 36px; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 0%, rgba(124,92,252,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 20% 80%, rgba(124,92,252,0.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* Clock ring — signature element */
+    .clock-ring {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      margin: 0 auto 48px;
+    }
+
+    .clock-ring svg {
+      width: 160px;
+      height: 160px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: var(--panel);
+      stroke-width: 3;
+    }
+
+    .ring-fill {
+      fill: none;
+      stroke: var(--violet);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 408;
+      stroke-dashoffset: 408;
+      animation: fillRing 3s ease-out 0.4s forwards;
+      filter: drop-shadow(0 0 6px rgba(124,92,252,0.8));
+    }
+
+    @keyframes fillRing {
+      to { stroke-dashoffset: 82; }
+    }
+
+    .clock-inner {
+      position: absolute;
+      inset: 16px;
+      border-radius: 50%;
+      background: var(--deep);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--rim);
+    }
+
+    .clock-time {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--cream);
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .clock-label {
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--violet);
+      margin-top: 4px;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--violet);
+      margin-bottom: 20px;
+    }
+
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(48px, 7vw, 88px);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+      color: var(--cream);
+      margin-bottom: 24px;
+    }
+
+    .hero-title em {
+      font-style: normal;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(240,230,211,0.35);
+    }
+
+    .hero-sub {
+      font-size: 18px;
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto 48px;
+      line-height: 1.7;
+    }
+
+    .hero-sub strong { color: var(--cream); font-weight: 500; }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--void);
+      background: var(--cream);
+      border: none;
+      padding: 14px 32px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { background: #fff; transform: translateY(-1px); }
+
+    .btn-ghost {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--cream);
+      background: transparent;
+      border: 1px solid var(--rim);
+      padding: 14px 32px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-ghost:hover { border-color: var(--violet); background: var(--violet-soft); }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, transparent, var(--violet));
+      animation: scrollLine 1.8s ease-in-out infinite;
+    }
+    @keyframes scrollLine {
+      0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+      50% { opacity: 1; transform: scaleY(1); }
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      background: var(--deep);
+      border-top: 1px solid var(--rim);
+      border-bottom: 1px solid var(--rim);
+      padding: 28px 48px;
+      display: flex;
+      justify-content: center;
+      gap: 64px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      text-align: center;
+    }
+    .stat-number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--cream);
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* ── SECTION SHARED ── */
+    section { padding: 100px 24px; }
+
+    .section-eyebrow {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--violet);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--cream);
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .section-body {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.75;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    /* ── FEATURES ── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1px;
+      background: var(--rim);
+      border: 1px solid var(--rim);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 64px;
+    }
+
+    .feature-card {
+      background: var(--deep);
+      padding: 40px 36px;
+      transition: background 0.25s;
+    }
+    .feature-card:hover { background: var(--panel); }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--violet-soft);
+      border: 1px solid rgba(124,92,252,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      font-size: 20px;
+    }
+
+    .feature-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--cream);
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ── PRICING ── */
+    #precios { background: var(--void); }
+
+    .pricing-header { text-align: center; margin-bottom: 64px; }
+    .pricing-header .section-body { margin: 0 auto; }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .price-card {
+      background: var(--deep);
+      border: 1px solid var(--rim);
+      border-radius: 14px;
+      padding: 40px 36px;
+      position: relative;
+      cursor: pointer;
+      transition: border-color 0.25s, transform 0.2s, box-shadow 0.25s;
+      overflow: hidden;
+    }
+
+    .price-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at top center, var(--violet-soft), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .price-card:hover {
+      border-color: var(--violet);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(124,92,252,0.18), 0 0 0 1px rgba(124,92,252,0.2);
+    }
+
+    .price-card:hover::before { opacity: 1; }
+
+    .price-card.featured {
+      border-color: var(--violet);
+      background: linear-gradient(145deg, #16152E, #0F0F1C);
+    }
+
+    .price-card.featured::after {
+      content: 'Más popular';
+      position: absolute;
+      top: 16px; right: 16px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--violet);
+      background: var(--violet-soft);
+      border: 1px solid rgba(124,92,252,0.3);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .price-duration {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .price-amount {
+      font-family: 'Space Grotesk', sans-serif;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .price-currency {
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--violet);
+      line-height: 1;
+    }
+
+    .price-number {
+      font-size: 56px;
+      font-weight: 700;
+      color: var(--cream);
+      letter-spacing: -0.05em;
+      line-height: 1;
+    }
+
+    .price-unit {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+
+    .price-divider {
+      height: 1px;
+      background: var(--rim);
+      margin-bottom: 28px;
+    }
+
+    .price-perks {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+
+    .price-perks li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .perk-check {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--violet-soft);
+      border: 1px solid rgba(124,92,252,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 10px;
+      color: var(--violet);
+    }
+
+    .price-btn {
+      width: 100%;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: -0.01em;
+    }
+
+    .price-btn-outline {
+      color: var(--cream);
+      background: transparent;
+      border: 1px solid var(--rim);
+    }
+    .price-btn-outline:hover {
+      border-color: var(--violet);
+      background: var(--violet-soft);
+    }
+
+    .price-btn-filled {
+      color: #fff;
+      background: var(--violet);
+    }
+    .price-btn-filled:hover {
+      background: #9070ff;
+      box-shadow: 0 8px 24px rgba(124,92,252,0.4);
+    }
+
+    /* ── HOW IT WORKS ── */
+    #como-funciona { background: var(--deep); }
+
+    .how-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .steps { display: flex; flex-direction: column; gap: 0; }
+
+    .step {
+      display: flex;
+      gap: 24px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--rim);
+      position: relative;
+    }
+    .step:last-child { border-bottom: none; }
+
+    .step-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--violet);
+      width: 28px;
+      flex-shrink: 0;
+      padding-top: 3px;
+    }
+
+    .step-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--cream);
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .step-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ── MOCK ROOM UI ── */
+    .room-ui {
+      background: var(--void);
+      border: 1px solid var(--rim);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .room-ui-bar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--rim);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ui-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+    .room-ui-body { padding: 32px; }
+
+    .ui-session-card {
+      background: var(--deep);
+      border: 1px solid var(--rim);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .ui-session-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .ui-session-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--cream);
+    }
+
+    .ui-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.04em;
+    }
+
+    .ui-badge-active {
+      background: rgba(124,92,252,0.15);
+      color: var(--violet);
+      border: 1px solid rgba(124,92,252,0.3);
+    }
+
+    .ui-badge-free {
+      background: rgba(46, 200, 120, 0.1);
+      color: #4AD98A;
+      border: 1px solid rgba(46,200,120,0.25);
+    }
+
+    .ui-time-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ui-slot {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1px solid;
+    }
+
+    .ui-slot-taken {
+      background: rgba(124,92,252,0.08);
+      border-color: rgba(124,92,252,0.2);
+      color: var(--muted);
+    }
+
+    .ui-slot-free {
+      background: rgba(46, 200, 120, 0.06);
+      border-color: rgba(46,200,120,0.2);
+      color: #4AD98A;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .ui-slot-free:hover { background: rgba(46,200,120,0.15); }
+
+    .ui-progress-bar {
+      height: 3px;
+      background: var(--rim);
+      border-radius: 99px;
+      margin-top: 16px;
+      overflow: hidden;
+    }
+
+    .ui-progress-fill {
+      height: 100%;
+      width: 65%;
+      background: linear-gradient(to right, var(--violet), #A080FF);
+      border-radius: 99px;
+    }
+
+    /* ── BOOKING ── */
+    #reservar { background: var(--void); }
+
+    .booking-container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: var(--deep);
+      border: 1px solid var(--rim);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .booking-header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--rim);
+      padding: 28px 36px;
+    }
+
+    .booking-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--cream);
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .booking-subtitle {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .booking-body { padding: 36px; }
+
+    .form-group { margin-bottom: 24px; }
+
+    .form-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--cream);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      background: var(--void);
+      border: 1px solid var(--rim);
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      color: var(--cream);
+      outline: none;
+      transition: border-color 0.2s;
+      appearance: none;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 3px rgba(124,92,252,0.12);
+    }
+
+    .form-input::placeholder { color: var(--muted); }
+
+    .select-wrapper { position: relative; }
+    .select-arrow {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 12px;
+    }
+
+    .duration-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .duration-pill {
+      flex: 1;
+      min-width: 120px;
+      background: var(--void);
+      border: 1px solid var(--rim);
+      border-radius: 8px;
+      padding: 14px 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .duration-pill:hover { border-color: rgba(124,92,252,0.5); }
+    .duration-pill.selected {
+      border-color: var(--violet);
+      background: var(--violet-soft);
+    }
+
+    .pill-time {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--cream);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .pill-price {
+      font-size: 13px;
+      color: var(--violet);
+      font-weight: 500;
+    }
+
+    .booking-summary {
+      background: var(--void);
+      border: 1px solid var(--rim);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .summary-label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .summary-price {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--cream);
+      letter-spacing: -0.03em;
+    }
+
+    .summary-price span {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .btn-book {
+      width: 100%;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--violet);
+      border: none;
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: -0.01em;
+    }
+    .btn-book:hover {
+      background: #9070ff;
+      box-shadow: 0 8px 28px rgba(124,92,252,0.45);
+      transform: translateY(-1px);
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1B2B1F;
+      border: 1px solid rgba(74,217,138,0.3);
+      color: #4AD98A;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 14px 28px;
+      border-radius: 8px;
+      z-index: 999;
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.35s;
+      opacity: 0;
+      white-space: nowrap;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--deep);
+      border-top: 1px solid var(--rim);
+      padding: 40px 48px;
+      text-align: center;
+    }
+
+    .footer-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .footer-tag {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .footer-link {
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-link:hover { color: var(--cream); }
+
+    .footer-copy {
+      font-size: 12px;
+      color: rgba(138,138,170,0.5);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+
+      .stats-bar { gap: 32px; padding: 28px 20px; }
+
+      .how-layout { grid-template-columns: 1fr; gap: 48px; }
+
+      .room-ui { display: none; }
+
+      .booking-body { padding: 24px 20px; }
+      .booking-header { padding: 20px; }
+
+      footer { padding: 40px 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ring-fill, .scroll-line, .logo-dot { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="logo">
+      <div class="logo-dot"></div>
+      Focus Room
+    </a>
+    <div class="nav-links">
+      <a href="#caracteristicas" class="nav-link">Espacios</a>
+      <a href="#precios" class="nav-link">Precios</a>
+      <a href="#como-funciona" class="nav-link">¿Cómo funciona?</a>
+      <a href="#reservar" class="nav-cta">Reservar turno</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+
+    <div class="clock-ring">
+      <svg viewBox="0 0 130 130">
+        <circle class="ring-track" cx="65" cy="65" r="65" />
+        <circle class="ring-fill" cx="65" cy="65" r="65" />
+      </svg>
+      <div class="clock-inner">
+        <div class="clock-time" id="clockTime">00:00</div>
+        <div class="clock-label">enfocado</div>
+      </div>
+    </div>
+
+    <p class="hero-eyebrow">Cápsula de estudio · Lima, Perú</p>
+    <h1 class="hero-title">
+      Tu tiempo.<br /><em>Tu espacio.</em><br />Tu enfoque.
+    </h1>
+    <p class="hero-sub">
+      Una cápsula diseñada para que <strong>entres en modo de concentración profunda</strong> sin distracciones. Reserva por minutos, paga por lo que usas.
+    </p>
+    <div class="hero-actions">
+      <a href="#reservar" class="btn-primary">Reservar turno →</a>
+      <a href="#precios" class="btn-ghost">Ver precios</a>
+    </div>
+
+    <div class="scroll-hint">
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-number">4</div>
+      <div class="stat-label">Cápsulas privadas</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">S/ 4</div>
+      <div class="stat-label">Desde</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">7am – 10pm</div>
+      <div class="stat-label">Horario</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">Wifi 1Gbps</div>
+      <div class="stat-label">Incluido siempre</div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="caracteristicas">
+    <div class="container">
+      <p class="section-eyebrow">El espacio</p>
+      <h2 class="section-title">Diseñado para que<br />nada te distraiga</h2>
+      <p class="section-body">
+        Cada cápsula es una burbuja de silencio. Sin ruido de fondo, sin miradas, sin interrupciones. Solo tú y tu trabajo.
+      </p>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🔇</div>
+          <div class="feature-title">Aislamiento acústico</div>
+          <div class="feature-desc">Paneles de insonorización en cada cápsula para eliminar el ruido del entorno y entrar en estado de flujo más rápido.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <div class="feature-title">Carga rápida</div>
+          <div class="feature-desc">Toma de corriente y puerto USB-C en cada asiento. Tu dispositivo llega lleno cuando terminas tu sesión.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌡️</div>
+          <div class="feature-title">Temperatura controlada</div>
+          <div class="feature-desc">Ambiente a 20 °C, el punto óptimo para mantener la concentración sin fatiga durante sesiones largas.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🛡️</div>
+          <div class="feature-title">Privacidad total</div>
+          <div class="feature-desc">Cada cápsula tiene pantalla opaca. Trabaja en tu proyecto con la seguridad de que nadie ve tu pantalla.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="precios">
+    <div class="container">
+      <div class="pricing-header">
+        <p class="section-eyebrow">Tarifas</p>
+        <h2 class="section-title">Simple. Justo.<br />Sin sorpresas.</h2>
+        <p class="section-body">
+          Pagas solo por el tiempo que usas. Sin mensualidades, sin membresías, sin letra pequeña.
+        </p>
+      </div>
+
+      <div class="pricing-grid">
+
+        <!-- 15 min -->
+        <div class="price-card" onclick="selectPlan('15 minutos', 4)">
+          <div class="price-duration">15 minutos</div>
+          <div class="price-amount">
+            <span class="price-currency">S/</span>
+            <span class="price-number">4</span>
+          </div>
+          <div class="price-unit">por sesión</div>
+          <div class="price-divider"></div>
+          <ul class="price-perks">
+            <li><span class="perk-check">✓</span>Cápsula privada</li>
+            <li><span class="perk-check">✓</span>Wifi de alta velocidad</li>
+            <li><span class="perk-check">✓</span>Carga incluida</li>
+            <li><span class="perk-check">✓</span>Acceso inmediato</li>
+          </ul>
+          <button class="price-btn price-btn-outline" onclick="selectPlan('15 minutos', 4)">Reservar ahora</button>
+        </div>
+
+        <!-- 30 min (featured) -->
+        <div class="price-card featured" onclick="selectPlan('30 minutos', 6)">
+          <div class="price-duration">30 minutos</div>
+          <div class="price-amount">
+            <span class="price-currency">S/</span>
+            <span class="price-number">6</span>
+          </div>
+          <div class="price-unit">por sesión</div>
+          <div class="price-divider"></div>
+          <ul class="price-perks">
+            <li><span class="perk-check">✓</span>Cápsula privada</li>
+            <li><span class="perk-check">✓</span>Wifi de alta velocidad</li>
+            <li><span class="perk-check">✓</span>Carga incluida</li>
+            <li><span class="perk-check">✓</span>Acceso inmediato</li>
+          </ul>
+          <button class="price-btn price-btn-filled" onclick="selectPlan('30 minutos', 6)">Reservar ahora</button>
+        </div>
+
+        <!-- 1 hora -->
+        <div class="price-card" onclick="selectPlan('1 hora', 10)">
+          <div class="price-duration">1 hora</div>
+          <div class="price-amount">
+            <span class="price-currency">S/</span>
+            <span class="price-number">10</span>
+          </div>
+          <div class="price-unit">por sesión</div>
+          <div class="price-divider"></div>
+          <ul class="price-perks">
+            <li><span class="perk-check">✓</span>Cápsula privada</li>
+            <li><span class="perk-check">✓</span>Wifi de alta velocidad</li>
+            <li><span class="perk-check">✓</span>Carga incluida</li>
+            <li><span class="perk-check">✓</span>Acceso inmediato</li>
+          </ul>
+          <button class="price-btn price-btn-outline" onclick="selectPlan('1 hora', 10)">Reservar ahora</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="como-funciona">
+    <div class="container">
+      <div class="how-layout">
+        <div>
+          <p class="section-eyebrow">El proceso</p>
+          <h2 class="section-title">Entra en modo<br />Focus en 3 pasos</h2>
+
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">01</div>
+              <div>
+                <div class="step-title">Elige tu tiempo</div>
+                <div class="step-desc">Selecciona cuánto tiempo necesitas: 15 min, 30 min o 1 hora. Puedes reservar con anticipación o llegar directamente.</div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">02</div>
+              <div>
+                <div class="step-title">Confirma y paga</div>
+                <div class="step-desc">Pago rápido en efectivo o digital al llegar. Recibirás el número de tu cápsula asignada al instante.</div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">03</div>
+              <div>
+                <div class="step-title">Enfócate</div>
+                <div class="step-desc">Entra a tu cápsula, conéctate al wifi y activa tu modo de concentración. Tu tiempo empieza cuando tú dices.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mock UI -->
+        <div class="room-ui">
+          <div class="room-ui-bar">
+            <div class="ui-dot" style="background:#FF5F57;"></div>
+            <div class="ui-dot" style="background:#FFBD2E;"></div>
+            <div class="ui-dot" style="background:#28CA41;"></div>
+          </div>
+          <div class="room-ui-body">
+            <div class="ui-session-card">
+              <div class="ui-session-header">
+                <div class="ui-session-title">Cápsula #2 — Activa</div>
+                <div class="ui-badge ui-badge-active">En sesión</div>
+              </div>
+              <div class="ui-time-row">
+                <div class="ui-slot ui-slot-taken">10:00</div>
+                <div class="ui-slot ui-slot-taken">10:30</div>
+                <div class="ui-slot ui-slot-free">11:00</div>
+                <div class="ui-slot ui-slot-free">11:30</div>
+                <div class="ui-slot ui-slot-free">12:00</div>
+              </div>
+              <div class="ui-progress-bar">
+                <div class="ui-progress-fill"></div>
+              </div>
+            </div>
+            <div class="ui-session-card">
+              <div class="ui-session-header">
+                <div class="ui-session-title">Cápsula #4 — Libre</div>
+                <div class="ui-badge ui-badge-free">Disponible</div>
+              </div>
+              <div class="ui-time-row">
+                <div class="ui-slot ui-slot-free">11:00</div>
+                <div class="ui-slot ui-slot-free">11:30</div>
+                <div class="ui-slot ui-slot-free">12:00</div>
+                <div class="ui-slot ui-slot-free">12:30</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING FORM -->
+  <section id="reservar">
+    <div class="container">
+      <div style="text-align:center; margin-bottom:48px;">
+        <p class="section-eyebrow">Reserva</p>
+        <h2 class="section-title">Asegura tu turno</h2>
+        <p class="section-body" style="margin:0 auto;">
+          Rellena el formulario y te confirmamos tu cápsula al instante. Sin cuentas, sin apps.
+        </p>
+      </div>
+
+      <div class="booking-container">
+        <div class="booking-header">
+          <div class="booking-title">Nueva reserva</div>
+          <div class="booking-subtitle">Disponibilidad en tiempo real — hoy</div>
+        </div>
+
+        <div class="booking-body">
+          <div class="form-group">
+            <label class="form-label">Tu nombre</label>
+            <input class="form-input" type="text" placeholder="Ej. María García" id="nombre" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Hora de inicio</label>
+            <div class="select-wrapper">
+              <select class="form-select" id="hora">
+                <option value="">Selecciona un horario</option>
+                <option>07:00</option><option>07:30</option>
+                <option>08:00</option><option>08:30</option>
+                <option>09:00</option><option>09:30</option>
+                <option>10:00</option><option>10:30</option>
+                <option>11:00</option><option>11:30</option>
+                <option>12:00</option><option>12:30</option>
+                <option>13:00</option><option>13:30</option>
+                <option>14:00</option><option>14:30</option>
+                <option>15:00</option><option>15:30</option>
+                <option>16:00</option><option>16:30</option>
+                <option>17:00</option><option>17:30</option>
+                <option>18:00</option><option>18:30</option>
+                <option>19:00</option><option>19:30</option>
+                <option>20:00</option><option>20:30</option>
+                <option>21:00</option><option>21:30</option>
+              </select>
+              <div class="select-arrow">▾</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Duración</label>
+            <div class="duration-pills">
+              <div class="duration-pill" id="pill-15" onclick="chooseDuration('15 minutos', 4, 'pill-15')">
+                <span class="pill-time">15 min</span>
+                <span class="pill-price">S/ 4</span>
+              </div>
+              <div class="duration-pill selected" id="pill-30" onclick="chooseDuration('30 minutos', 6, 'pill-30')">
+                <span class="pill-time">30 min</span>
+                <span class="pill-price">S/ 6</span>
+              </div>
+              <div class="duration-pill" id="pill-60" onclick="chooseDuration('1 hora', 10, 'pill-60')">
+                <span class="pill-time">1 hora</span>
+                <span class="pill-price">S/ 10</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="booking-summary">
+            <div>
+              <div class="summary-label">Total a pagar</div>
+              <div style="font-size:13px;color:var(--muted);margin-top:2px;" id="summaryDetail">30 minutos de enfoque</div>
+            </div>
+            <div class="summary-price" id="summaryPrice">S/ 6 <span>soles</span></div>
+          </div>
+
+          <button class="btn-book" onclick="confirmarReserva()">
+            Confirmar reserva →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">● Focus Room</div>
+    <div class="footer-tag">Cápsula de estudio · Lima, Perú</div>
+    <div class="footer-links">
+      <a href="#caracteristicas" class="footer-link">Espacios</a>
+      <a href="#precios" class="footer-link">Precios</a>
+      <a href="#como-funciona" class="footer-link">¿Cómo funciona?</a>
+      <a href="#reservar" class="footer-link">Reservar</a>
+    </div>
+    <div class="footer-copy">© 2025 Focus Room. Todos los derechos reservados.</div>
+  </footer>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">✓ ¡Reserva confirmada! Te esperamos.</div>
+
+  <script>
+    // --- LIVE CLOCK ---
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clockTime').textContent = h + ':' + m;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // --- DURATION SELECTION ---
+    let selectedDuration = '30 minutos';
+    let selectedPrice = 6;
+
+    function chooseDuration(label, price, pillId) {
+      document.querySelectorAll('.duration-pill').forEach(p => p.classList.remove('selected'));
+      document.getElementById(pillId).classList.add('selected');
+      selectedDuration = label;
+      selectedPrice = price;
+      document.getElementById('summaryDetail').textContent = label + ' de enfoque';
+      document.getElementById('summaryPrice').innerHTML = 'S/ ' + price + ' <span>soles</span>';
+    }
+
+    // --- SELECT PLAN FROM PRICING SECTION ---
+    function selectPlan(label, price) {
+      const pillMap = { '15 minutos': 'pill-15', '30 minutos': 'pill-30', '1 hora': 'pill-60' };
+      chooseDuration(label, price, pillMap[label]);
+      document.getElementById('reservar').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // --- CONFIRM BOOKING ---
+    function confirmarReserva() {
+      const nombre = document.getElementById('nombre').value.trim();
+      const hora = document.getElementById('hora').value;
+      if (!nombre) { alert('Por favor ingresa tu nombre.'); return; }
+      if (!hora) { alert('Por favor selecciona un horario.'); return; }
+
+      const toast = document.getElementById('toast');
+      toast.textContent = '✓ ¡Listo ' + nombre + '! Turno ' + selectedDuration + ' a las ' + hora + ' — S/ ' + selectedPrice;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 4000);
+
+      document.getElementById('nombre').value = '';
+      document.getElementById('hora').value = '';
+    }
+  </script>
+</body>
+</html>
